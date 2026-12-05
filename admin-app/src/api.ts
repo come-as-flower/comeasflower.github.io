@@ -9,7 +9,7 @@ export const db=createClient(url || 'https://invalid.supabase.co',key || 'missin
   auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}
 });
 export type Provider='local'|'google_drive'|'supabase'|'r2';
-export interface Project {id:string;legacy_id:string|null;generation_id:number;name:string;description:string;duration_text:string;project_type:string;sort_order:number;published:boolean}
+export interface Project {id:string;legacy_id:string|null;generation_id:number;name:string;description:string;website_url:string|null;duration_text:string;project_type:string;sort_order:number;published:boolean}
 export interface Work {id:string;project_id:string;title:string;description:string;sort_order:number;published:boolean}
 export interface WorkImage {id:string;work_id:string;provider:Provider;path:string;alt_text:string;sort_order:number}
 export interface Exhibition {id:string;legacy_id:string|null;title:string;description:string[];duration_text:string;place:string;cover_provider:Provider|null;cover_path:string|null;sort_order:number;published:boolean}
