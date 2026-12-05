@@ -261,10 +261,14 @@
         width: 100%;
     }
 
+    .exhibitionDetailBody .flowerNight {
+        width: calc(100vw - 3.6rem);
+    }
+
     .exhibitionDetailBody .flowerNightDepth {
         display: flex;
         flex-direction: column;
-        width: calc(100vw - 3.6rem);
+        width: 100%;
         gap: 2.4rem;
     }
 
@@ -452,7 +456,7 @@
         max-height: none;
     }
 
-    .focusViewerTrack:has(.focusPagination) .focusViewerImg {
+    .projectDetail .focusViewerTrack:has(.focusPagination) .focusViewerImg {
         width: auto;
         max-height: calc(100svh - 12rem);
     }

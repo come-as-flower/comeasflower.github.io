@@ -1,3 +1,5 @@
+let exhibitionGallery = null;
+
 async function initializeExhibition() {
   const params = new URLSearchParams(window.location.search);
   const exhibitionId = params.get("id");
@@ -65,20 +67,17 @@ function renderExhibition(item, cachedImage = null) {
 
   const gallery = document.querySelector('.exhibitionGallery');
   if (gallery) {
-    gallery.replaceChildren();
-    const images = Array.isArray(item.images) ? item.images : [];
-    for (const entry of images) {
+    exhibitionGallery?.destroy();
+    const images = [];
+    for (const entry of Array.isArray(item.images) ? item.images : []) {
       const src = typeof entry === 'string' ? entry : entry?.url;
-      if (!src) continue;
-      const picture = document.createElement('img');
-      picture.className = 'exhibitionGalleryImage border';
-      picture.loading = 'lazy';
-      picture.decoding = 'async';
-      picture.src = new URL(src, window.location.href).href;
-      picture.alt = (typeof entry === 'object' && entry.alt) || `${item.title || '전시'} 상세 이미지`;
-      gallery.appendChild(picture);
+      if (src) images.push({
+        src: new URL(src, window.location.href).href,
+        alt: entry.alt || `${item.title || '전시'} 상세 이미지`,
+      });
     }
-    gallery.hidden = gallery.childElementCount === 0;
+    gallery.hidden = images.length === 0;
+    exhibitionGallery = FlowerSite.createImageGallery(gallery, images);
   }
 
   if (titleEl) {
