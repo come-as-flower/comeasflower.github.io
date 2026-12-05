@@ -139,6 +139,101 @@ window.FlowerSite = (() => {
     };
   }
 
+  function createImageGallery(container, images) {
+    container.replaceChildren();
+    if (!images.length) return null;
+
+    const track = document.createElement("div");
+    track.className = "focusViewerTrack";
+    const slide = document.createElement("div");
+    slide.className = "focusViewerSlide is-image-loading";
+    const errorMessage = document.createElement("span");
+    errorMessage.className = "focusErrorMessage";
+    errorMessage.textContent = "이미지를 불러오지 못했습니다.";
+    slide.appendChild(errorMessage);
+    track.appendChild(slide);
+    container.appendChild(track);
+
+    let index = 0;
+    let pending = null;
+    let cycle = null;
+    let pagination;
+    if (images.length > 1) {
+      for (const [direction, label, step] of [["prev", "이전 이미지", -1], ["next", "다음 이미지", 1]]) {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = `focusNav ${direction}`;
+        button.setAttribute("aria-label", label);
+        button.addEventListener("click", () => move(step));
+        track.appendChild(button);
+      }
+      pagination = document.createElement("div");
+      pagination.className = "focusPagination";
+      pagination.setAttribute("role", "img");
+      images.forEach(() => pagination.appendChild(document.createElement("span")));
+      track.appendChild(pagination);
+      updatePagination();
+    }
+
+    function updatePagination() {
+      pagination.setAttribute("aria-label", `전체 ${images.length}장 중 ${index + 1}번째 이미지`);
+      [...pagination.children].forEach((dot, i) => dot.classList.toggle("is-current", i === index));
+    }
+
+    async function show() {
+      cycle?.destroy();
+      const img = new Image();
+      pending = img;
+      img.className = "focusViewerImg";
+      img.alt = images[index].alt;
+      img.src = images[index].src;
+      let failed = false;
+      try {
+        await img.decode();
+      } catch {
+        failed = true;
+      }
+      if (pending !== img || !slide.isConnected) return;
+
+      slide.querySelector(".is-leaving")?.remove();
+      const previous = slide.querySelector("img");
+      slide.classList.remove("is-image-loading");
+      slide.classList.toggle("is-image-error", failed);
+      if (!failed) slide.prepend(img);
+      if (previous) {
+        if (failed || motion.matches) {
+          previous.remove();
+        } else {
+          previous.classList.add("is-leaving");
+          previous.alt = "";
+          const fade = previous.animate([{ opacity: 1 }, { opacity: 0 }], {
+            duration: 320, easing: "ease-in-out", fill: "forwards",
+          });
+          fade.onfinish = () => previous.remove();
+        }
+      }
+      if (pagination) {
+        updatePagination();
+        cycle = createAutoCycle(container, () => move(1), [], 4000, undefined, { pauseOnHoverOrFocus: false });
+      }
+    }
+
+    function move(step) {
+      if (images.length < 2) return;
+      index = (index + step + images.length) % images.length;
+      show();
+    }
+    show();
+    return {
+      move,
+      destroy() {
+        pending = null;
+        cycle?.destroy();
+        track.remove();
+      },
+    };
+  }
+
   function cycleWorks(worksList, images) {
     return createAutoCycle(worksList, () => {
       const first = worksList.querySelector(".work");
@@ -268,5 +363,5 @@ window.FlowerSite = (() => {
 
   return { motion, saveData, readData, fetchJSON, escapeHtml, safeRichText, onImagesReady, setImageLoadingState,
     createAutoCycle, cycleWorks, setupHorizontalScroll, savePageState, readPageState,
-    restorePageState, finishDetailLoading };
+    restorePageState, finishDetailLoading, createImageGallery };
 })();
