@@ -1213,16 +1213,26 @@ body.work-selected .projectDetail > .projectWorksList {
   text-underline-offset: 0.2em;
 }
 
-/* 전시 상세 이미지: 공개 사이트의 흑백 타이포그래피/간격 규칙 재사용 */
+/* 꽃밤 전시장 사진은 포스터와 설명 아래 본문 전체 너비로 표시합니다. */
 .exhibitionGallery[hidden] { display: none; }
 .exhibitionGallery {
   margin-top: 8rem;
-  display: grid;
-  grid-template-columns: repeat(2,minmax(0,1fr));
-  gap: 2.4rem;
-  align-items: start;
+  width: 100%;
 }
-.exhibitionGalleryImage { display: block; width: 100%; height: auto; object-fit: contain; }
+.exhibitionGallery .focusViewerTrack {
+  width: 100%;
+}
+.exhibitionGallery .focusViewerTrack .focusViewerSlide {
+  width: 100%;
+  aspect-ratio: 3 / 2;
+  max-height: none;
+}
+.exhibitionGallery .focusViewerImg {
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+}
 @media (max-width: 800px) {
-  .exhibitionGallery { margin-top: 5rem; grid-template-columns: 1fr; gap: 1.8rem; }
+  .exhibitionGallery { margin-top: 5rem; }
 }
