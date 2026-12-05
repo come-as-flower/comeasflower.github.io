@@ -417,6 +417,14 @@ section {
   font-size: 2rem;
 }
 
+.projectWebsiteLink {
+  display: block;
+  width: fit-content;
+  margin-top: 0.6em;
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
 .projectPreviewMeta {
   display: flex;
   flex-direction: column;

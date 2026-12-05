@@ -361,7 +361,25 @@ window.FlowerSite = (() => {
       .replace(/FLOWERSAFELINK(\d+)TOKEN/g, (_all, index) => links[Number(index)] || "");
   }
 
-  return { motion, saveData, readData, fetchJSON, escapeHtml, safeRichText, onImagesReady, setImageLoadingState,
+  function renderProjectDescription(element, description, websiteUrl) {
+    element.textContent = description || "";
+    if (!websiteUrl || !/^https:\/\/[^\s/?#]+\S*$/i.test(websiteUrl)) return;
+    let url;
+    try {
+      url = new URL(websiteUrl);
+    } catch {
+      return;
+    }
+    const link = document.createElement("a");
+    link.className = "projectWebsiteLink";
+    link.href = url.href;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    link.textContent = "자세히보기 ↗";
+    element.appendChild(link);
+  }
+
+  return { renderProjectDescription, motion, saveData, readData, fetchJSON, escapeHtml, safeRichText, onImagesReady, setImageLoadingState,
     createAutoCycle, cycleWorks, setupHorizontalScroll, savePageState, readPageState,
     restorePageState, finishDetailLoading, createImageGallery };
 })();

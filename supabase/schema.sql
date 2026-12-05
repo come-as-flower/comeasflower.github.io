@@ -32,6 +32,7 @@ create table if not exists public.projects (
   generation_id integer not null references public.generations(id) on delete restrict,
   name text not null check (length(trim(name)) > 0),
   description text not null default '',
+  website_url text check (website_url ~* '^https://[^[:space:]/?#]+[^[:space:]]*$'),
   duration_text text not null default '',
   start_date date,
   end_date date,

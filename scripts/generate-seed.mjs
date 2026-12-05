@@ -52,7 +52,7 @@ for(const [group,arr] of Object.entries(projects)){
   const legacyId=item.id||`${generation}-missing-${index+1}`;
   if(!item.id) report.push(`누락된 프로젝트 ID 복구: ${item.name} -> ${legacyId} (공개 URL 링크 변경될 수 있음)`);
   const id=uid(`project:${generation}:${legacyId}`);
-  statements.push(`insert into public.projects(id,legacy_id,generation_id,name,description,duration_text,project_type,sort_order,published) values(${q(id)},${q(legacyId)},${generation},${q(item.name||'제목 없음')},${q(item.description||'')},${q(item.duration||'')},${q(item.output||'')},${index},true) on conflict(id) do nothing;`);
+  statements.push(`insert into public.projects(id,legacy_id,generation_id,name,description,website_url,duration_text,project_type,sort_order,published) values(${q(id)},${q(legacyId)},${generation},${q(item.name||'제목 없음')},${q(item.description||'')},${q(item.website_url)},${q(item.duration||'')},${q(item.output||'')},${index},true) on conflict(id) do nothing;`);
   projectCount++;
   for(let widx=0;widx<(item.works||[]).length;widx++){
    const w=item.works[widx],wid=uid(`work:${generation}:${legacyId}:${widx}`);

@@ -27,7 +27,7 @@ const publicSiteRoot = configuredPublicSite
     ? 'https://come-as-flower.github.io/comeasflower.github.io/'
     : new URL('../', window.location.href).href;
 const publicLink = (path='') => new URL(path, publicSiteRoot).href;
-const blankProject=():Project=>({id:'',legacy_id:null,generation_id:13,name:'',description:'',duration_text:'',project_type:'',sort_order:0,published:false});
+const blankProject=():Project=>({id:'',legacy_id:null,generation_id:13,name:'',description:'',website_url:null,duration_text:'',project_type:'',sort_order:0,published:false});
 const blankWork=(project_id:string):Work=>({id:'',project_id,title:'',description:'',sort_order:0,published:true});
 const blankExhibition=():Exhibition=>({id:'',legacy_id:null,title:'',description:[],duration_text:'',place:'',cover_provider:null,cover_path:null,sort_order:0,published:false});
 const blankNotice=():Notice=>({id:'',title:'',date_text:'',contents:[],sort_order:0,published:false});
@@ -141,7 +141,11 @@ export default function App(){
    const p=selectedProject;
    if(!p.name.trim())throw Error('프로젝트명을 입력해 주세요.');
    if(!generations.some(g=>g.id===Number(p.generation_id)))throw Error('기수를 먼저 등록해 주세요.');
-   const data={generation_id:Number(p.generation_id),name:p.name.trim(),description:p.description,
+   const websiteUrl=p.website_url?.trim() || null;
+   if(websiteUrl && (!/^https:\/\/[^\s/?#]+\S*$/i.test(websiteUrl) || !URL.canParse(websiteUrl))) {
+    throw Error('프로젝트 웹사이트 주소를 https://로 시작하는 전체 주소로 입력해 주세요.');
+   }
+   const data={website_url:websiteUrl,generation_id:Number(p.generation_id),name:p.name.trim(),description:p.description,
     duration_text:p.duration_text,project_type:p.project_type.trim(),
     published:p.published,sort_order:p.sort_order};
    const id=await save('projects',data,p.id||undefined);
@@ -340,6 +344,7 @@ export default function App(){
       <p className="hint">작업은 새로 들어온 기수를 기준으로 기록합니다. 이전 기수와 함께한 경우에도 해당 연도의 새 기수를 선택해 주세요.</p>
       <label>작업명<input value={selectedProject.name} onChange={e=>setSelectedProject({...selectedProject,name:e.target.value})}/></label>
       <label>설명<textarea rows={3} value={selectedProject.description} onChange={e=>setSelectedProject({...selectedProject,description:e.target.value})}/></label>
+      <label>프로젝트 웹사이트 (선택)<input type="url" placeholder="https://" value={selectedProject.website_url ?? ''} onChange={e=>setSelectedProject({...selectedProject,website_url:e.target.value})}/></label>
       <label>활동 기간(표시용)<input value={selectedProject.duration_text} onChange={e=>setSelectedProject({...selectedProject,duration_text:e.target.value})} placeholder="2026.03.01. - 2026.04.30."/></label>
       <MemberPicker title="프로젝트 참여자" hint="이 작업에 함께한 멤버를 선택하세요. 아래 작업물의 제작자는 여기에서 선택한 멤버 안에서 고릅니다." members={members} selectedIds={selectedProjectMemberIds} onChange={setSelectedProjectMemberIds}/>
       <label className="check"><input type="checkbox" checked={selectedProject.published} onChange={e=>setSelectedProject({...selectedProject,published:e.target.checked})}/> 사이트에 공개</label>

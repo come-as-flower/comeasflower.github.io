@@ -312,7 +312,7 @@ function restoreProjectInfo() {
   }
 
   if (textEls[0]) {
-    textEls[0].textContent = baseProjectInfo.text1;
+    FlowerSite.renderProjectDescription(textEls[0], baseProjectInfo.text1, currentProject.website_url);
   }
 
   if (textEls[1]) {

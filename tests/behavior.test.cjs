@@ -318,6 +318,24 @@ test("project handoff and reload fill project text before any asynchronous fetch
   }
 });
 
+test("프로젝트 설명 아래에는 등록한 HTTPS 웹사이트만 연결한다", () => {
+  const env = browser();
+  const element = env.makeElement();
+  const links = [];
+  element.appendChild = link => links.push(link);
+  for (const value of [null, "", "javascript:void(0)", "https://[invalid"]) {
+    env.utils.renderProjectDescription(element, "프로젝트 설명", value);
+  }
+  assert.equal(links.length, 0);
+  const projects = Object.values(JSON.parse(source("assets/json/project.json"))).flat();
+  const project = projects.find(item => item.id === "11-4");
+  env.utils.renderProjectDescription(element, project.description, project.website_url);
+  assert.equal(element.textContent, project.description);
+  assert.equal(links.length, 1);
+  assert.equal(links[0].href, "https://hansan12301.github.io/109leaf/");
+  assert.equal(links[0].textContent, "자세히보기 ↗");
+});
+
 test("mobile menu exposes expanded state and returns keyboard focus on Escape", () => {
   const env = browser();
   const open = env.makeElement();

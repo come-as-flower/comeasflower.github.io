@@ -25,7 +25,7 @@ test('설정 없으면 기존 JSON을 그대로 읽는다',async()=>{
 });
 test('Supabase 프로젝트/작품/이미지를 기존 사이트 데이터 모양으로 변환',async()=>{
  const {api,calls}=harness({url:'https://sample.supabase.co',anonKey:'sb_publishable_example'}, {
-  projects:[{id:'uuid-p',legacy_id:'13-1',generation_id:13,name:'꽃',description:'소개',duration_text:'2026.03.',project_type:'레터링'}],
+  projects:[{id:'uuid-p',legacy_id:'13-1',generation_id:13,name:'꽃',description:'소개',website_url:'https://example.com/flower',duration_text:'2026.03.',project_type:'레터링'}],
   works:[{id:'uuid-w',project_id:'uuid-p',title:'작품',description:'설명'}],
   work_images:[{id:'img',work_id:'uuid-w',provider:'google_drive',path:'1ABCDEF123456789abcdef123456789',sort_order:0}],
   project_members:[{project_id:'uuid-p',member_id:'member-1'}],
@@ -37,6 +37,7 @@ test('Supabase 프로젝트/작품/이미지를 기존 사이트 데이터 모�
  });
  const p=await api.fetchProjects();
  assert.equal(p['13.0projects'][0].id,'13-1');
+ assert.equal(p['13.0projects'][0].website_url,'https://example.com/flower');
  assert.equal(p['13.0projects'][0].works[0].creator,'작가');
  assert.deepEqual(Array.from(p['13.0projects'][0].participants),['작가']);
  assert.match(p['13.0projects'][0].works[0].images[0],/drive\.google\.com\/thumbnail/);
