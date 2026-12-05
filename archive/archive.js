@@ -205,7 +205,7 @@ function updateProjectPreview(project) {
   const track = document.getElementById("projectPreviewTrack");
 
   if (title) title.textContent = project.name || "제목 없음";
-  if (description) description.textContent = project.description || "";
+  if (description) FlowerSite.renderProjectDescription(description, project.description, project.website_url);
   if (duration) duration.textContent = project.duration || "";
 
   const images = getProjectImageSequence(project);

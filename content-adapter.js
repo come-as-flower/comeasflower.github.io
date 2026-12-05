@@ -68,7 +68,7 @@ window.FlowerContent = (() => {
     for (const p of projects) {
       const key=`${p.generation_id}.0projects`;
       if(!grouped[key]) grouped[key]=[];
-      grouped[key].push({id:p.legacy_id||p.id,name:p.name,description:p.description,
+      grouped[key].push({id:p.legacy_id||p.id,name:p.name,description:p.description,website_url:p.website_url || null,
         duration:p.duration_text,output:p.project_type||p.output||'',participants:namesByProject.get(p.id)||[],
         works:workMap.get(p.id)||[]});
     }
