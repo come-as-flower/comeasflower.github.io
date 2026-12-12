@@ -277,23 +277,29 @@ function updateSelectedThumbnail(selectedIndex) {
 function updateRightPanel(work) {
   const titleEl = document.querySelector(".flowerNightExplanation h2");
   const textEls = document.querySelectorAll(".flowerNightText p");
+  const title = work.title?.trim() || currentProject.name;
+  const creator = work.creator?.trim() || "";
 
   if (titleEl) {
-    titleEl.textContent = work.title || work.creator || currentProject?.name || "";
-    if (work.title && work.creator) {
+    titleEl.textContent = title;
+    if (creator) {
       const byline = document.createElement("span");
       byline.className = "workHeadingCreator";
-      byline.textContent = `, ${work.creator}`;
+      byline.textContent = title ? `, ${creator}` : creator;
       titleEl.append(byline);
     }
   }
 
   if (textEls[0]) {
-    textEls[0].textContent = work.title && work.creator ? work.creator : "";
+    textEls[0].textContent = creator;
   }
 
   if (textEls[1]) {
-    textEls[1].innerHTML = FlowerSite.safeRichText(work.description || "");
+    if (work.description?.trim()) {
+      textEls[1].innerHTML = FlowerSite.safeRichText(work.description);
+    } else {
+      textEls[1].textContent = currentProject.description || "";
+    }
   }
 
   if (textEls[2]) {
