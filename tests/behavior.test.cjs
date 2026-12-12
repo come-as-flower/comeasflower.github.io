@@ -318,6 +318,38 @@ test("project handoff and reload fill project text before any asynchronous fetch
   }
 });
 
+test("개인 작품에서 비어 있는 제목과 설명만 프로젝트 정보로 채우고 제작자를 별도로 표시한다", () => {
+  const env = browser();
+  const project = { id: "11-4", name: "일공구잎", description: "프로젝트 소개", works: [
+    { creator: "김유민", title: " ", description: null },
+    { creator: "김유민", description: "개인 작품 소개" },
+    { title: "개인 작품명", description: " " },
+  ] };
+  env.location.search = "?id=11-4";
+  env.utils.saveData("project-handoff", { projectId: project.id, data: { "11.0projects": [project] } });
+  const heading = env.makeElement();
+  const bylines = [];
+  heading.append = el => bylines.push(el);
+  const paragraphs = [env.makeElement(), env.makeElement(), env.makeElement()];
+  env.selectors.set(".flowerNightExplanation h2", heading);
+  env.selectors.set(".flowerNightText p", paragraphs);
+  vm.runInContext(source("archive/project.js"), env.context);
+  vm.runInContext("selectWork(0)", env.context);
+  assert.equal(heading.textContent, project.name);
+  assert.equal(paragraphs[1].textContent, project.description);
+  assert.equal(paragraphs[0].textContent, "김유민");
+  assert.equal(bylines[0].className, "workHeadingCreator");
+  assert.equal(bylines[0].textContent, ", 김유민");
+  vm.runInContext("selectWork(1)", env.context);
+  assert.equal(heading.textContent, project.name);
+  assert.equal(paragraphs[1].innerHTML, "개인 작품 소개");
+  vm.runInContext("selectWork(2)", env.context);
+  assert.equal(heading.textContent, "개인 작품명");
+  assert.equal(paragraphs[1].textContent, project.description);
+  assert.equal(paragraphs[0].textContent, "");
+  assert.equal(bylines.length, 2);
+});
+
 test("프로젝트 설명 아래에는 등록한 HTTPS 웹사이트만 연결한다", () => {
   const env = browser();
   const element = env.makeElement();
