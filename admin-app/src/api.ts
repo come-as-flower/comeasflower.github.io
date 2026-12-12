@@ -55,17 +55,30 @@ export async function save(table:string,values:Record<string,unknown>,id?:string
  return id||result.data?.id as string;
 }
 export async function remove(table:string,id:string){const result=await db.from(table).delete().eq('id',id);if(result.error)throw result.error;}
-export async function upload(file:File,resourceId:string,folder='works'):Promise<string>{
- if(!['image/jpeg','image/png','image/webp'].includes(file.type))throw Error('JPG, PNG, WebP만 업로드할 수 있어요.');
+const uploadTypes = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
+export const imageFileAccept = uploadTypes.join(',');
+
+async function compressToWebP(file: File): Promise<Blob> {
  const bitmap=await createImageBitmap(file);
  const scale=Math.min(1,1800/Math.max(bitmap.width,bitmap.height));
  const c=document.createElement('canvas');c.width=Math.round(bitmap.width*scale);c.height=Math.round(bitmap.height*scale);
  const ctx=c.getContext('2d');if(!ctx)throw Error('이미지 변환을 사용할 수 없습니다.');
  ctx.drawImage(bitmap,0,0,c.width,c.height);bitmap.close();
- const blob=await new Promise<Blob>((resolve,reject)=>c.toBlob(b=>b?resolve(b):reject(Error('이미지 압축 실패')),'image/webp',0.82));
- if(blob.size>10*1024*1024)throw Error('이미지 압축 후 용량이 10MB를 초과했어요.');
- const path=`${folder}/${resourceId}/${crypto.randomUUID()}.webp`;
- const result=await db.storage.from(bucket).upload(path,blob,{cacheControl:'3600',contentType:'image/webp',upsert:false});
+ return new Promise<Blob>((resolve,reject)=>c.toBlob(b=>b?resolve(b):reject(Error('이미지 압축 실패')),'image/webp',0.82));
+}
+
+export async function upload(file: File, resourceId: string, folder = 'works'): Promise<string> {
+ if (!uploadTypes.includes(file.type)) throw Error('JPG, PNG, WebP, GIF 파일을 선택해 주세요.');
+ const isGif = file.type === 'image/gif';
+ const blob = isGif ? file : await compressToWebP(file);
+ if (blob.size > 10 * 1024 * 1024) {
+  throw Error(isGif ? 'GIF 원본은 10MB 이하로 올려 주세요.' : '이미지 압축 후 용량이 10MB를 초과했어요.');
+ }
+ const extension = isGif ? 'gif' : 'webp';
+ const path = `${folder}/${resourceId}/${crypto.randomUUID()}.${extension}`;
+ const result = await db.storage.from(bucket).upload(path, blob, {
+  cacheControl: '3600', contentType: blob.type, upsert: false,
+ });
  if(result.error)throw result.error;
  return path;
 }
