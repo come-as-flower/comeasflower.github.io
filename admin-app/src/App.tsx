@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
 import type { Session } from '@supabase/supabase-js';
-import { bucket, db, imageUrl, message, parseDrive, query, ready, remove, save, upload } from './api';
+import { bucket, db, imageFileAccept, imageUrl, message, parseDrive, query, ready, remove, save, upload } from './api';
 import type { Project, Work, WorkImage, Exhibition, ExhibitionImage, Notice, Member, Generation, Provider, ProjectMember, WorkMember, ExhibitionMember } from './api';
 
 type Tab='projects'|'exhibitions'|'notices'|'members';
@@ -359,9 +359,9 @@ export default function App(){
           <button disabled={busy} onClick={saveWork}>작업물 저장</button>
           {selectedWork.id&&<><h3>이미지 <span className="count">{visibleImages.length}장</span></h3><div className="image-grid">{visibleImages.map((im,i)=><div className="image-card" key={im.id}><img src={imageUrl(im.provider,im.path)} alt={im.alt_text||`${i+1}번 이미지`}/><div className="image-actions"><button className="outline" disabled={busy||i===0} onClick={()=>changeImageOrder(im,-1)} aria-label="앞으로 이동">←</button><span>{i+1}</span><button className="outline" disabled={busy||i===visibleImages.length-1} onClick={()=>changeImageOrder(im,1)} aria-label="뒤로 이동">→</button><button className="danger outline" disabled={busy} onClick={()=>imageRemove(im)}>삭제</button></div></div>)}</div>
             <label className="upload-zone">
-              <span id="work-file-label">파일 업로드 (추천) · JPG, PNG, WebP 여러 장 선택</span>
-              <small id="work-file-help" className="image-method-hint">파일을 고르면 WebP로 자동 압축해 사이트 저장소에 보관해요. 별도 공유 설정은 필요 없어요.</small>
-              <input aria-labelledby="work-file-label" aria-describedby="work-file-help" disabled={busy} type="file" accept="image/jpeg,image/png,image/webp" multiple onChange={e=>{void onFiles(e.target.files);e.target.value=''}}/>
+              <span id="work-file-label">파일 업로드 (추천) · JPG, PNG, WebP, GIF 여러 장 선택</span>
+              <small id="work-file-help" className="image-method-hint">GIF는 움직임을 유지하도록 원본으로 저장해요(최대 10MB). JPG, PNG, WebP는 자동 압축해요.</small>
+              <input aria-labelledby="work-file-label" aria-describedby="work-file-help" disabled={busy} type="file" accept={imageFileAccept} multiple onChange={e=>{void onFiles(e.target.files);e.target.value=''}}/>
             </label>
             <div className="form-grid">
               <label>
@@ -403,7 +403,7 @@ export default function App(){
         <img loading="lazy" src={imageUrl(im.provider,im.path)} alt={im.alt_text||`전시 상세 이미지 ${i+1}`}/>
         <div className="image-actions"><button className="outline" disabled={busy||i===0} onClick={()=>changeExhibitionImageOrder(im,-1)} aria-label="앞으로 이동">←</button><span>{i+1}</span><button className="outline" disabled={busy||i===visibleExhibitionImages.length-1} onClick={()=>changeExhibitionImageOrder(im,1)} aria-label="뒤로 이동">→</button><button className="danger outline" disabled={busy} onClick={()=>removeExhibitionImage(im)}>삭제</button></div>
        </div>)}</div>
-       <label className="upload-zone">+ 전시 상세 이미지 업로드 (여러 장, 자동 WebP 변환)<input disabled={busy} type="file" accept="image/jpeg,image/png,image/webp" multiple onChange={event=>{void uploadExhibitionFiles(event.target.files);event.target.value=''}}/></label>
+       <label className="upload-zone">+ 전시 상세 이미지 업로드 (여러 장 선택 · GIF는 원본 10MB까지)<input disabled={busy} type="file" accept={imageFileAccept} multiple onChange={event=>{void uploadExhibitionFiles(event.target.files);event.target.value=''}}/></label>
        <div className="form-grid"><label>Google Drive 링크 / ID<input value={exhibitionDrive} onChange={event=>setExhibitionDrive(event.target.value)} placeholder="https://drive.google.com/file/d/..."/></label><button className="outline align-end" disabled={busy} onClick={()=>void act(async()=>{const id=parseDrive(exhibitionDrive);if(!id)throw Error('Google Drive 파일 링크를 확인해 주세요.');await addExhibitionImage('google_drive',id);setExhibitionDrive('')})}>드라이브 이미지 추가</button></div>
        <div className="form-grid"><label>외부 HTTPS 이미지 URL (R2 등)<input value={exhibitionExternal} onChange={event=>setExhibitionExternal(event.target.value)} placeholder="https://cdn.example.com/image.webp"/></label><button className="outline align-end" disabled={busy} onClick={()=>void act(async()=>{if(!/^https:\/\//.test(exhibitionExternal))throw Error('HTTPS URL을 입력해 주세요.');await addExhibitionImage('r2',exhibitionExternal.trim());setExhibitionExternal('')})}>외부 이미지 추가</button></div>
       </>}
@@ -450,7 +450,7 @@ function MediaFields({title,provider,path,onChange,onUpload}:{title:string;provi
  <option value="">없음</option><option value="google_drive">Google Drive</option><option value="supabase">Supabase Storage 경로</option><option value="local">기존 사이트 이미지 경로</option><option value="r2">외부 HTTPS URL (R2)</option>
  </select></label><label>이미지 주소 / ID<input value={input} placeholder="파일 ID 또는 경로" onChange={e=>{setInput(e.target.value);onChange(provider,provider==='google_drive'?parseDrive(e.target.value)||e.target.value:e.target.value)}}/></label></div>
  {imageUrl(provider,path)&&<img className="media-preview" src={imageUrl(provider,path)} alt="대표 이미지 미리보기"/>}
- {onUpload?<label className="upload-zone">+ 대표 이미지 파일 업로드 (WebP로 변환)<input type="file" accept="image/jpeg,image/png,image/webp" onChange={e=>{const file=e.target.files?.[0];if(file)void onUpload(file);e.target.value=''}}/></label>:<p className="hint">새 항목은 먼저 저장한 뒤 파일을 업로드할 수 있어요.</p>}
+ {onUpload?<label className="upload-zone">+ 대표 이미지 파일 업로드 (GIF는 원본 10MB까지)<input type="file" accept={imageFileAccept} onChange={e=>{const file=e.target.files?.[0];if(file)void onUpload(file);e.target.value=''}}/></label>:<p className="hint">새 항목은 먼저 저장한 뒤 파일을 업로드할 수 있어요.</p>}
  <p className="hint">Google Drive 링크는 공유 대상이 '링크가 있는 모든 사용자'인지 확인하세요.</p>
  </fieldset>;
 }
