@@ -37,7 +37,7 @@ async function initializeProject() {
 
     currentProject = project;
     cacheBaseProjectInfo(project);
-    renderProjectTagMenu(getAllProjectTags(jsonData));
+    FlowerSite.appendProjectTags(jsonData, "./");
     renderProject(project);
     FlowerSite.finishDetailLoading();
   } catch (error) {
@@ -166,46 +166,6 @@ function findProjectById(projectData, projectId) {
 function getGenerationIdFromKey(key) {
   const match = String(key).match(/\d+/);
   return match ? match[0] : String(key);
-}
-
-function renderProjectTagMenu(tags) {
-  const menu = document.querySelector(".listMenu");
-  if (!menu) return;
-
-  menu.innerHTML = "";
-
-  const allTags = ["전체", ...tags];
-
-  allTags.forEach((tag, index) => {
-    const item = document.createElement("li");
-    item.className = "radioButton";
-
-    if (index === 0) {
-      item.classList.add("selected");
-    }
-
-    const link = document.createElement("a");
-    link.href = tag === "전체" ? "../archive/#all" : `../archive/#${encodeURIComponent(tag)}`;
-    link.textContent = tag;
-
-    item.appendChild(link);
-    menu.appendChild(item);
-  });
-}
-
-function getProjectTags(project) {
-  return String(project?.output || "")
-    .split(",")
-    .map((tag) => tag.trim())
-    .filter(Boolean);
-}
-
-function getAllProjectTags(projectData) {
-  return [...new Set(
-    Object.values(projectData)
-      .filter((projects) => Array.isArray(projects))
-      .flatMap((projects) => projects.flatMap((project) => getProjectTags(project)))
-  )];
 }
 
 function selectWork(index, focusViewer = false) {

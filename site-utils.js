@@ -361,6 +361,34 @@ window.FlowerSite = (() => {
       .replace(/FLOWERSAFELINK(\d+)TOKEN/g, (_all, index) => links[Number(index)] || "");
   }
 
+  function projectTags(output) {
+    return [...new Set((output || "").split(",").map(tag => tag.trim().replaceAll("워크샵", "워크숍")).filter(Boolean))];
+  }
+
+  // 기본 카테고리는 HTML에 먼저 표시하고 CMS에서 추가한 종류만 뒤에 붙입니다.
+  function appendProjectTags(projectData, archivePath) {
+    const menu = document.querySelector(".listMenu");
+    if (!menu) return;
+    const known = new Set([...menu.querySelectorAll("a")].map(link => link.textContent));
+    const extra = new Set();
+    for (const projects of Object.values(projectData).filter(Array.isArray)) {
+      for (const project of projects) {
+        for (const tag of projectTags(project.output)) {
+          if (!known.has(tag)) extra.add(tag);
+        }
+      }
+    }
+    for (const tag of [...extra].sort((a, b) => a.localeCompare(b, "ko"))) {
+      const item = document.createElement("li");
+      item.className = "radioButton";
+      const link = document.createElement("a");
+      link.href = archivePath + "#" + encodeURIComponent(tag);
+      link.textContent = tag;
+      item.appendChild(link);
+      menu.appendChild(item);
+    }
+  }
+
   function renderProjectDescription(element, description, websiteUrl) {
     element.textContent = description || "";
     if (!websiteUrl || !/^https:\/\/[^\s/?#]+\S*$/i.test(websiteUrl)) return;
@@ -379,7 +407,7 @@ window.FlowerSite = (() => {
     element.appendChild(link);
   }
 
-  return { renderProjectDescription, motion, saveData, readData, fetchJSON, escapeHtml, safeRichText, onImagesReady, setImageLoadingState,
+  return { projectTags, appendProjectTags, renderProjectDescription, motion, saveData, readData, fetchJSON, escapeHtml, safeRichText, onImagesReady, setImageLoadingState,
     createAutoCycle, cycleWorks, setupHorizontalScroll, savePageState, readPageState,
     restorePageState, finishDetailLoading, createImageGallery };
 })();

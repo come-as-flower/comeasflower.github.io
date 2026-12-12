@@ -96,9 +96,10 @@ export default function App(){
    if(projectLinks.error)throw Error(`프로젝트 참여자 조회 실패: ${message(projectLinks.error)}`);
    if(workLinks.error)throw Error(`작업물 제작자 조회 실패: ${message(workLinks.error)}`);
    if(exhibitionMemberLinks.error)throw Error(`전시 참여자 조회 실패: ${message(exhibitionMemberLinks.error)}`);
-   setGenerations(g);setProjects(p);setWorks(w);setImages(im);setExhibitions(e);setExhibitionImages(ei);setNotices(n);setMembers(m);
+   const normalizedProjects=p.map(project=>({...project,project_type:(project.project_type || '').replaceAll('워크샵','워크숍')}));
+   setGenerations(g);setProjects(normalizedProjects);setWorks(w);setImages(im);setExhibitions(e);setExhibitionImages(ei);setNotices(n);setMembers(m);
    setProjectMembers((projectLinks.data||[]) as ProjectMember[]);setWorkMembers((workLinks.data||[]) as WorkMember[]);setExhibitionMembers((exhibitionMemberLinks.data||[]) as ExhibitionMember[]);
-   setSelectedProject(old=>old? p.find(v=>v.id===old.id)||null:null);
+   setSelectedProject(old=>old? normalizedProjects.find(v=>v.id===old.id)||null:null);
    setSelectedWork(old=>old? w.find(v=>v.id===old.id)||null:null);
    setSelectedExhibition(old=>old? e.find(v=>v.id===old.id)||null:null);
    setSelectedNotice(old=>old? n.find(v=>v.id===old.id)||null:null);
@@ -146,7 +147,7 @@ export default function App(){
     throw Error('프로젝트 웹사이트 주소를 https://로 시작하는 전체 주소로 입력해 주세요.');
    }
    const data={website_url:websiteUrl,generation_id:Number(p.generation_id),name:p.name.trim(),description:p.description,
-    duration_text:p.duration_text,project_type:p.project_type.trim(),
+    duration_text:p.duration_text,project_type:p.project_type.trim().replaceAll('워크샵','워크숍'),
     published:p.published,sort_order:p.sort_order};
    const id=await save('projects',data,p.id||undefined);
    // 작업물 제작자는 반드시 이 프로젝트의 참여자 안에 있도록 함께 정리합니다.
