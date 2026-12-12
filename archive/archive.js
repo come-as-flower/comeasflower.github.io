@@ -6,11 +6,12 @@ let selectedArchiveProjectId = null;
 const desktopPreview = window.matchMedia("(min-width: 1201px)");
 
 document.addEventListener("DOMContentLoaded", async () => {
-  const filters = [...document.querySelectorAll(".listMenu a")];
-  const readTag = () => filters.find(link => link.hash === location.hash)?.textContent || "전체";
+  const menu = document.querySelector(".listMenu");
 
   function showCategory(savedId) {
-    const tag = readTag();
+    const filters = [...menu.querySelectorAll("a")];
+    const hash = location.hash.replaceAll(encodeURIComponent("워크샵"), encodeURIComponent("워크숍"));
+    const tag = filters.find(link => link.hash === hash)?.textContent || "전체";
     for (const link of filters) {
       const active = link.textContent === tag;
       link.parentElement.classList.toggle("selected", active);
@@ -20,7 +21,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     if (!archiveProjectData) return;
 
     const projects = tag === "전체" ? archiveProjects
-      : archiveProjects.filter(project => getProjectTags(project).includes(tag));
+      : archiveProjects.filter(project => FlowerSite.projectTags(project.output).includes(tag));
     renderArchive(projects);
     const first = projects.find(project => savedId && project.id === savedId) || projects[0];
     if (desktopPreview.matches && first) {
@@ -35,17 +36,18 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
   }
 
-  for (const link of filters) {
-    link.addEventListener("click", event => {
-      event.preventDefault();
-      history.replaceState(null, "", link.hash);
-      showCategory();
-    });
-  }
+  menu.addEventListener("click", event => {
+    const link = event.target.closest("a");
+    if (!link) return;
+    event.preventDefault();
+    history.replaceState(null, "", link.hash);
+    showCategory();
+  });
   showCategory();
   try {
     const projectData = await (window.FlowerContent ? FlowerContent.fetchProjects() : FlowerSite.fetchJSON(PROJECT_JSON_URL));
     FlowerSite.saveData("projects", projectData);
+    FlowerSite.appendProjectTags(projectData, "");
     archiveProjectData = projectData;
     archiveProjects = flattenProjects(projectData);
     showCategory(FlowerSite.readPageState()?.selectedProjectId);
@@ -119,13 +121,6 @@ function renderArchive(projects) {
   });
 }
 
-function getProjectTags(project) {
-  return String(project?.output || "")
-    .split(",")
-    .map((tag) => tag.trim())
-    .filter(Boolean);
-}
-
 function ensurePreviewShell() {
   const preview = document.querySelector(".projectPreview");
   if (!preview || preview.dataset.initialized === "true") return;
@@ -160,7 +155,7 @@ function createProjectListItem(project) {
   button.dataset.projectId = project.id;
   button.innerHTML = `
     <span class="archiveProjectName">${FlowerSite.escapeHtml(project.name || "제목 없음")}</span>
-    <span class="archiveProjectMeta">${FlowerSite.escapeHtml(project.output || project.duration || "프로젝트")}</span>
+    <span class="archiveProjectMeta">${FlowerSite.escapeHtml(FlowerSite.projectTags(project.output).join(", ") || project.duration || "프로젝트")}</span>
   `;
 
   button.addEventListener("pointerenter", () => {
